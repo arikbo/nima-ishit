@@ -809,8 +809,8 @@ const PRESETS = [
   { label:'⭐ מצטיין/ת', s:{ traits:['smart','responsible','hardworking'], achievement:'excellent', process:'excellence', attendance:'full', goals:['continue_path','challenge_self'] } },
   { label:'🌱 שקט/ה ומשקיע/ה', s:{ traits:['quiet','hardworking','respect'], achievement:'good', goals:['believe','continue_path'] } },
   { label:'💪 מתקשה אך משקיע/ה', s:{ traits:['hardworking','determined','respect'], achievement:'struggling', process:'efforts', goals:['ask_help','extra_class','dont_give_up'] } },
-  { label:'🚀 פוטנציאל לא ממומש', s:{ traits:['smart','charming'], process:'potential', challenges:['homework','focus'], goals:['effort_next','take_seriously'] } },
-  { label:'⚠️ אתגרי משמעת', s:{ traits:['charming','energy'], challenges:['disrupt','chatting','restraint'], goals:['proper_behavior','believe'] } },
+  { label:'🚀 פוטנציאל לא ממומש', s:{ traits:['smart','creative'], process:'potential', challenges:['homework','focus'], goals:['effort_next','take_seriously'] } },
+  { label:'⚠️ אתגרי משמעת', s:{ traits:['energy','social'], challenges:['disrupt','chatting','restraint'], goals:['proper_behavior','believe'] } },
   { label:'🤝 מנהיג/ה חברתי/ת', s:{ traits:['social','leader','caring'], activities:['council'], goals:['continue_path'] } },
   { label:'💜 רגיש/ה וחרד/ה', s:{ traits:['sensitive_trait','serious'], emotional:['test_anxiety','low_confidence'], goals:['believe','ask_help'] } },
   { label:'🔄 עבר/ה שינוי', s:{ traits:['determined','mature'], process:'change', achievement:'improved', goals:['continue_change_recent','proud'] } },
@@ -1420,6 +1420,7 @@ if (!SUBJECTS.some(s => s.id === state.subject)) state.subject = 'general';
 $('subjectSel').value = state.subject;
 renderSubject();
 $('subjectSel').addEventListener('change', () => { state.subject = $('subjectSel').value; state.subjS = []; state.subjI = []; store.set('nima_subjectSel', state.subject); renderSubject(); syncKey('subjS'); render(); });
+{ const ci = traitsData.findIndex(x => x.id === 'charming'); if (ci >= 0) traitsData.splice(ci, 1); }  // הוסר לבקשת אריק
 makeMarks('traits', traitsData);
 makeMarks('achievement', achievementData.filter(a => a.id !== 'none'));
 makeMarks('process', processData.filter(p => p.id !== 'none'));

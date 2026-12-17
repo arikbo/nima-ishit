@@ -1185,7 +1185,7 @@ function setSeg(id, key, v, after){
 function updateModeUI(){
   const long = state.mode === 'long';
   $('lenWrap').classList.toggle('hidden', !long);
-  $('sheetKind').textContent = long ? 'לתעודה' : 'ליום הורים, 2–3 משפטים';
+  $('sheetKind').textContent = long ? `לתעודה, עד ${ {compact:3, normal:4, rich:5}[state.len] } משפטים` : 'ליום הורים, 2–3 משפטים';
 }
 
 const curSub = () => SUBJECTS.find(s => s.id === state.subject);
@@ -1196,63 +1196,68 @@ const listSentence = (key, tpls, items) => g(pick(key, tpls)).replace('{list}', 
 const hasAny = () => !!(nameVal() || custom() || KEYS.some(isOn));
 
 function buildLong(){
+  // תעודה: עד 5 משפטים בגוף הנימה (תמציתי 3, רגיל 4, מורחב 5)
   const m = isM(), name = nameVal(), L = state.len;
-  const cap = (arr, n) => L === 'compact' ? arr.slice(0, n) : arr;
-  const lines = [];
-  lines.push(name ? pick('greet', [`${name} ${m?'היקר':'היקרה'},`, `ל${name} ${m?'היקר':'היקרה'},`, `${name} ${m?'יקר':'יקרה'},`])
-                  : (m ? 'תלמיד יקר,' : 'תלמידה יקרה,'));
-  if (L !== 'compact'){ const op = g(pick('open', L === 'rich' ? OPENINGS : OPENINGS_NORMAL)); if (op) lines.push(op); }
-  const bodyStart = lines.length;
-
-  const strong = cap(state.traits, 2).map(id => { const d = byId(traitsData,id); return pick('t:'+id, m ? d.m : d.f); });
-  const subj = state.subjects.map(id => byId(subjectsData,id));
-  if (subj.length && L !== 'compact') strong.push(listSentence('subj', SUBJECT_LONG, subj));
-  const acts = state.activities.map(id => byId(activitiesData,id));
-  if (acts.length && L !== 'compact') strong.push(listSentence('act', ACT_LONG, acts));
-  if (strong.length) lines.push(strong.join(' '));
+  const MAX = L === 'compact' ? 3 : L === 'rich' ? 5 : 4;
+  const first = s => { const i = s.search(/[.!?](\s|$)/); return i > 0 ? s.slice(0, i+1) : s; };
+  const greet = name ? pick('greet', [`${name} ${m?'היקר':'היקרה'},`, `ל${name} ${m?'היקר':'היקרה'},`, `${name} ${m?'יקר':'יקרה'},`])
+                     : (m ? 'תלמיד יקר,' : 'תלמידה יקרה,');
   const sub = curSub();
-  const subS = sub ? cap(state.subjS, 2).map(id => subItem('sItems', id)).filter(Boolean).map(it => g(pick('ss:'+it.id, it.arr))) : [];
-  if (subS.length){ subS[0] = `${sub.pre}, ` + subS[0]; lines.push(subS.join(' ')); }
-
-  const prog = [];
-  const ach = byId(achievementData, state.achievement);
-  if (ach && ach.long) prog.push(g(pick('a:'+ach.id, ach.long)));
-  if (state.process !== 'none'){ const p = byId(processData, state.process); prog.push(pick('p:'+p.id, m ? p.m : p.f)); }
   const att = byId(attendanceData, state.attendance);
-  if (att && att.short) prog.push(g(att.long));
-  if (prog.length) lines.push(prog.join(' '));
 
-  const subI = sub ? cap(state.subjI, 1).map(id => subItem('iItems', id)).filter(Boolean).map(it => g(pick('si:'+it.id, it.arr))) : [];
-  if (subI.length && !subS.length) subI[0] = `${sub.pre}, ` + subI[0];
-  const neg = [...subI, ...cap(state.challenges, 1).map(id => g(pick('c:'+id, byId(challengesData,id).long)))];
-  if (att && att.phrases) neg.push(g(att.long));
-  if (neg.length){
-    if (strong.length || prog.length || subS.length){
-      const tr = pick('negT', NEG_TRANSITIONS);
-      if (tr.pre) neg[0] = tr.pre + neg[0]; else neg.unshift(tr.sent);
+  // כל המועמדים: משפט אחד לכל פריט, לפי סדר הקריאה. pr = עדיפות (נמוך = חשוב יותר)
+  const C = [];
+  const nS = s => (s.match(/[.!?](\s|$)/g) || []).length || 1;
+  const add = (grp, text, pr, whole) => { if (text){ const tx = whole ? text : first(text); C.push({ grp, text: tx, n: nS(tx), pr, i: C.length }); } };
+  state.traits.forEach((id, k) => { const d = byId(traitsData,id); add('pos', pick('t:'+id, m ? d.m : d.f), k === 0 ? 1 : 5 + k); });
+  if (sub) state.subjS.forEach((id, k) => { const it = subItem('sItems', id); if (it) add('subj', g(pick('ss:'+it.id, it.arr)), k === 0 ? 3 : 6 + k); });
+  const subj = state.subjects.map(id => byId(subjectsData,id));
+  if (subj.length) add('pos', listSentence('subj', SUBJECT_LONG, subj), 8);
+  const acts = state.activities.map(id => byId(activitiesData,id));
+  if (acts.length) add('pos', listSentence('act', ACT_LONG, acts), 8);
+  const ach = byId(achievementData, state.achievement);
+  if (ach && ach.long) add('prog', g(pick('a:'+ach.id, ach.long)), 3);
+  if (state.process !== 'none'){ const p = byId(processData, state.process); add('prog', pick('p:'+p.id, m ? p.m : p.f), 4); }
+  if (att && att.short) add('prog', g(att.long), 9);
+  // כל הנקודות לשיפור במשפט אחד (עד 3)
+  const phrases = [...(sub ? state.subjI.map(id => subItem('iItems', id)).filter(Boolean).map(it => it.phrase) : []),
+                   ...state.challenges.map(id => byId(challengesData,id).phrase), ...((att && att.phrases) || [])].slice(0, 3);
+  if (phrases.length) add('neg', g(pick('negL', [
+    'כדאי לך להקפיד יותר על {list}, ואני בטוח {שתצליח|שתצליחי}.',
+    'אשמח לראות אותך {מקפיד|מקפידה} יותר על {list}.',
+    'כדי להמשיך להתקדם, חשוב {שתקפיד|שתקפידי} יותר על {list}.',
+    'המשימה שלך להמשך היא להקפיד יותר על {list}, ואני כאן כדי לעזור.'
+  ])).replace('{list}', joinHe(phrases)), 2, true);
+  state.emotional.forEach((id, k) => add('emo', g(pick('e:'+id, byId(emotionalData,id).long)), k === 0 ? 4 : 9, true));
+  const c = custom(); if (c) C.push({ grp:'custom', text:c, n:nS(c), pr:0, i:C.length });
+  state.goals.forEach((id, k) => { const d = byId(goalsData,id); add('goal', pick('g:'+id, m ? d.m : d.f), k === 0 ? 1 : 9 + k); });
+
+  // בוחרים עד MAX לפי עדיפות, ומחזירים לסדר הקריאה
+  let used = 0; const picked = [];
+  C.slice().sort((a,b) => a.pr - b.pr || a.i - b.i).forEach(x => { if (used + x.n <= MAX){ picked.push(x); used += x.n; } });
+  let chosen = picked.sort((a,b) => a.i - b.i);
+  if (!chosen.length) chosen = [{ grp:'pos', text: m ? 'הנך נער נפלא, ונעים לראות אותך בכיתה.' : 'הינך נערה נפלאה, ונעים לראות אותך בכיתה.' }];
+
+  // משפט פתיחה ואיחול רק אם נשאר מקום
+  if (L !== 'compact' && used < MAX){ const op = g(pick('open', L === 'rich' ? OPENINGS : OPENINGS_NORMAL)); if (op){ chosen.unshift({ grp:'open', text: op }); used++; } }
+  if (L !== 'compact' && used < MAX){ const w = g(pick('wish', L === 'rich' ? WISHES : WISHES_NORMAL)); if (w){ chosen.push({ grp:'wish', text: w }); used++; } }
+
+  // מעברים כקידומת בלבד (לא מוסיפים משפטים)
+  let subjPrefixed = false, negDone = false, goalDone = false;
+  const hasPosBefore = idx => chosen.slice(0, idx).some(x => ['pos','subj','prog'].includes(x.grp));
+  chosen.forEach((x, idx) => {
+    if (sub && !subjPrefixed && x.grp === 'subj'){ x.text = `${sub.pre}, ` + x.text; subjPrefixed = true; }
+    else if (x.grp === 'neg' && !negDone && hasPosBefore(idx)){
+      if (!/^(כדי|המשימה)/.test(x.text)){ const tr = pick('negTp', NEG_TRANSITIONS.filter(t => t.pre)); x.text = tr.pre + x.text; }
     }
-    lines.push(neg.join(' '));
-  }
-  const emo = cap(state.emotional, 1).map(id => g(pick('e:'+id, byId(emotionalData,id).long)));
-  if (emo.length){
-    const et = L !== 'compact' && lines.length > bodyStart ? pick('emoT', EMO_TRANSITIONS) : '';
-    if (et) emo.unshift(et);
-    lines.push(emo.join(' '));
-  }
+    if (x.grp === 'neg') negDone = true;
+    if (x.grp === 'goal' && !goalDone && L !== 'compact'){ const gt = pick('goalT', GOAL_TRANSITIONS); if (gt) x.text = gt + ' ' + x.text; goalDone = true; }
+  });
 
-  if (lines.length === bodyStart)
-    lines.push(m ? 'הנך נער נפלא, ונעים לראות אותך בכיתה.' : 'הינך נערה נפלאה, ונעים לראות אותך בכיתה.');
-  const c = custom(); if (c) lines.push(c);
-
-  const gl = cap(state.goals, 1).map(id => { const d = byId(goalsData,id); return pick('g:'+id, m ? d.m : d.f); });
-  if (gl.length && L !== 'compact'){ const gt = pick('goalT', GOAL_TRANSITIONS); if (gt) gl.unshift(gt); }
-  if (L !== 'compact'){ const w = g(pick('wish', L === 'rich' ? WISHES : WISHES_NORMAL)); if (w) gl.push(w); }
-  lines.push(gl.length ? gl.join(' ') : 'אני מאמין בך.');
-
+  const body = chosen.map(x => x.text).join(' ');
   const closeVal = $('closing').value === '__var__' ? pick('close', CLOSINGS) : $('closing').value;
   const end = [closeVal, $('sign').value.trim()].filter(Boolean).join('\n');
-  if (end) lines.push(end);
-  return lines.join('\n');
+  return greet + '\n' + body + (end ? '\n' + end : '');
 }
 
 function buildShort(){
@@ -1425,7 +1430,7 @@ PRESETS.forEach(p => { const b = document.createElement('button'); b.type='butto
 
 seg('genderSeg', 'gender', render);
 seg('modeSeg', 'mode', () => { updateModeUI(); store.set('nima_mode', state.mode); render(); });
-seg('lenSeg', 'len', () => { store.set('nima_len', state.len); render(); });
+seg('lenSeg', 'len', () => { store.set('nima_len', state.len); updateModeUI(); render(); });
 setSeg('modeSeg','mode', store.get('nima_mode','long'));
 setSeg('lenSeg','len', store.get('nima_len','normal'));
 updateModeUI();

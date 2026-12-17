@@ -284,7 +284,8 @@
     <details class="drawer" id="settingsCard">
       <summary>הגדרות <small>חתימה, סיום, מקצוע ומגבלת תווים</small></summary>
       <div class="in settings">
-        <div><label for="sign">חתימה</label><input type="text" id="sign" value="אריק"></div>
+        <div><label for="sign">חתימה (השם שלך)</label><input type="text" id="sign" value="" placeholder="למשל: המחנכת, רונית"></div>
+        <div><label for="teacherG">אני כותב/ת בלשון</label><select id="teacherG"><option value="m">מורה (זכר): אני מעריך, אני בטוח</option><option value="f">מורָה (נקבה): אני מעריכה, אני בטוחה</option></select></div>
         <div><label for="closing">משפט סיום בתעודה</label>
           <select id="closing">
             <option value="__var__">מגוון (משתנה בין תלמידים)</option>
@@ -1310,8 +1311,13 @@ function buildShort(){
   return greet + '\n' + body;
 }
 
+const TEACHER_F = [
+  [/אני (מעריך|בטוח|מאמין|יודע|שמח|סומך|מודע)(?![א-ת])/g, (_, w) => 'אני ' + ({'מעריך':'מעריכה','בטוח':'בטוחה','מאמין':'מאמינה','יודע':'יודעת','שמח':'שמחה','סומך':'סומכת','מודע':'מודעת'})[w]],
+  [/ומעריך(?= זאת)/g, 'ומעריכה'], [/ומאמין בך/g, 'ומאמינה בך'], [/מאחל לך/g, 'מאחלת לך']
+];
+const teacherVoice = s => $('teacherG').value === 'f' ? TEACHER_F.reduce((acc, [re, to]) => acc.replace(re, to), s) : s;
 function render(){
-  $('out').value = hasAny() ? (state.mode === 'long' ? buildLong() : buildShort()) : '';
+  $('out').value = hasAny() ? teacherVoice(state.mode === 'long' ? buildLong() : buildShort()) : '';
   $('sheetTitle').textContent = nameVal() ? `הנימה של ${nameVal()}` : 'הנימה';
   autosize(); updateCount();
 }
@@ -1440,7 +1446,7 @@ setSeg('modeSeg','mode', store.get('nima_mode','long'));
 setSeg('lenSeg','len', store.get('nima_len','normal'));
 updateModeUI();
 
-['sign','limit','closing'].forEach(id => {
+['sign','limit','closing','teacherG'].forEach(id => {
   const v = store.get('nima_'+id, null); if (v !== null) $(id).value = v;
   const h = () => { store.set('nima_'+id, $(id).value); render(); };
   $(id).addEventListener('input', h); $(id).addEventListener('change', h);
@@ -1578,6 +1584,7 @@ function setTheme(th){
 document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => setTheme(s.dataset.theme)));
 setTheme(store.get('nima_theme', 'sea'));
 
+if (!$('sign').value.trim()) $('settingsCard').open = true;
 renderList(); renderRoster(); render();
 
 </script>

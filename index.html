@@ -240,8 +240,8 @@
         <div class="f f-wide" id="lenWrap"><span class="lbl">אורך הנימה</span>
           <div class="toggle" id="lenSeg" role="group" aria-label="אורך">
             <button type="button" data-v="compact">תמציתי</button>
-            <button type="button" data-v="normal" class="on">רגיל</button>
-            <button type="button" data-v="rich">מורחב</button>
+            <button type="button" data-v="normal">רגיל</button>
+            <button type="button" data-v="rich" class="on">מורחב</button>
           </div></div>
       </div>
     </div>
@@ -1153,7 +1153,7 @@ SUBJECTS.forEach(sub => {
 
 // ===================== לוגיקה =====================
 const EMPTY = () => ({ subjS:[], subjI:[], traits:[], achievement:'none', process:'none', subjects:[], activities:[], challenges:[], emotional:[], attendance:'skip', goals:[] });
-const state = Object.assign({ gender:'m', mode:'long', len:'normal', subject:'general' }, EMPTY());
+const state = Object.assign({ gender:'m', mode:'long', len:'rich', subject:'general' }, EMPTY());
 const $ = id => document.getElementById(id);
 const isM = () => state.gender === 'm';
 const g = s => resolve(s, isM());
@@ -1463,9 +1463,9 @@ PRESETS.forEach(p => { const b = document.createElement('button'); b.type='butto
 
 seg('genderSeg', 'gender', render);
 seg('modeSeg', 'mode', () => { updateModeUI(); store.set('nima_mode', state.mode); render(); });
-seg('lenSeg', 'len', () => { store.set('nima_len', state.len); updateModeUI(); render(); });
+seg('lenSeg', 'len', () => { store.set('nima_len2', state.len); updateModeUI(); render(); });
 setSeg('modeSeg','mode', store.get('nima_mode','long'));
-setSeg('lenSeg','len', store.get('nima_len','normal'));
+setSeg('lenSeg','len', store.get('nima_len2','rich'));
 updateModeUI();
 
 ['sign','limit','closing','teacherG'].forEach(id => {

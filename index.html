@@ -209,7 +209,7 @@
     </div>
 
     <div class="shortcuts">
-      <h3>פרופילים מוכנים<span>לוחצים, ואז מדייקים</span></h3>
+      <h3>פרופילים מוכנים<span>נקודת התחלה בלבד: אחרי הלחיצה בודקים מה סומן ומבטלים מה שלא מתאים</span></h3>
       <div class="presets" id="presets"></div>
     </div>
 
@@ -1348,6 +1348,7 @@ function applyPreset(p){
   syncAll();
   KEYS.forEach(k => { if (isOn(k)) { const d = document.querySelector(`[data-sec="${k}"]`); if (d) d.open = true; } });
   render();
+  toast('הפרופיל מילא בחירות כהצעה. בדקו שהן מתאימות לתלמיד');
 }
 
 let roster = store.get('nima_roster', []);

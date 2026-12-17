@@ -1185,7 +1185,7 @@ function setSeg(id, key, v, after){
 function updateModeUI(){
   const long = state.mode === 'long';
   $('lenWrap').classList.toggle('hidden', !long);
-  $('sheetKind').textContent = long ? `לתעודה, עד ${ {compact:3, normal:4, rich:5}[state.len] } משפטים` : 'ליום הורים, 2–3 משפטים';
+  $('sheetKind').textContent = long ? `לתעודה, עד ${ {compact:3, normal:4, rich:5}[state.len] } שורות` : 'ליום הורים, 2–3 משפטים';
 }
 
 const curSub = () => SUBJECTS.find(s => s.id === state.subject);
@@ -1196,9 +1196,12 @@ const listSentence = (key, tpls, items) => g(pick(key, tpls)).replace('{list}', 
 const hasAny = () => !!(nameVal() || custom() || KEYS.some(isOn));
 
 function buildLong(){
-  // תעודה: עד 5 משפטים בגוף הנימה (תמציתי 3, רגיל 4, מורחב 5)
+  // תעודה: כל הנימה, כולל הפנייה והחתימה, עד 5 שורות (תמציתי 3, רגיל 4, מורחב 5). כל משפט בשורה משלו.
   const m = isM(), name = nameVal(), L = state.len;
-  const MAX = L === 'compact' ? 3 : L === 'rich' ? 5 : 4;
+  const closeRaw = $('closing').value === '__var__' ? pick('close', CLOSINGS) : $('closing').value;
+  const endLine = [closeRaw, $('sign').value.trim()].filter(Boolean).join(' ').replace(/,$/, '');
+  const TOTAL = L === 'compact' ? 3 : L === 'rich' ? 5 : 4;
+  const MAX = Math.max(1, TOTAL - 1 - (endLine ? 1 : 0));
   const first = s => { const i = s.search(/[.!?](\s|$)/); return i > 0 ? s.slice(0, i+1) : s; };
   const greet = name ? pick('greet', [`${name} ${m?'היקר':'היקרה'},`, `ל${name} ${m?'היקר':'היקרה'},`, `${name} ${m?'יקר':'יקרה'},`])
                      : (m ? 'תלמיד יקר,' : 'תלמידה יקרה,');
@@ -1254,10 +1257,10 @@ function buildLong(){
     if (x.grp === 'goal' && !goalDone && L !== 'compact'){ const gt = pick('goalT', GOAL_TRANSITIONS); if (gt) x.text = gt + ' ' + x.text; goalDone = true; }
   });
 
-  const body = chosen.map(x => x.text).join(' ');
-  const closeVal = $('closing').value === '__var__' ? pick('close', CLOSINGS) : $('closing').value;
-  const end = [closeVal, $('sign').value.trim()].filter(Boolean).join('\n');
-  return greet + '\n' + body + (end ? '\n' + end : '');
+  // שורה לכל משפט (פריט עם שני משפטים נשאר בשורה אחת רק אם אין מקום – לכן מפצלים אותו)
+  const bodyLines = [];
+  chosen.forEach(x => (x.text.match(/[^.!?]+[.!?]+/g) || [x.text]).forEach(s => bodyLines.push(s.trim())));
+  return [greet, ...bodyLines, endLine].filter(Boolean).join('\n');
 }
 
 function buildShort(){

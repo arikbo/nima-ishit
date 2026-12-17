@@ -64,6 +64,23 @@
   .who .toggle{box-shadow:none; background:var(--bg)}
   @media (max-width:520px){ .who{grid-template-columns:1fr} .who .toggle{display:flex} .who .toggle button{flex:1} .who .len{flex-direction:column; align-items:stretch; gap:4px} }
 
+  .setup{grid-column:1/-1; display:grid; grid-template-columns:1.25fr 1fr; gap:16px; align-items:stretch}
+  .pane{background:var(--card); border-radius:22px; padding:14px 18px 16px; box-shadow:0 10px 30px -18px rgba(var(--sh),.35)}
+  .pane.student{border-top:5px solid var(--accent2)}
+  .pane.teacher{border-top:5px solid var(--berry)}
+  .pane-title{font-family:var(--head); font-weight:400; font-size:1.15rem; margin:0 0 10px; color:var(--berry-deep)}
+  .fields{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px 12px; align-items:end}
+  .f{display:flex; flex-direction:column; gap:4px; min-width:0}
+  .f-wide{grid-column:1/-1}
+  .f label, .f .lbl{font-size:.84rem; color:var(--soft)}
+  .f input, .f select{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:8px 12px; background:#fff; min-height:42px}
+  .f input:focus, .f select:focus{outline:none; border-color:var(--berry)}
+  .f input.big{font-family:var(--head); font-size:1.35rem; color:var(--berry-deep); padding:6px 12px}
+  .f input.need{border-color:#e8a33d; background:#fff8ec}
+  .f .toggle{display:flex; box-shadow:none; background:var(--bg); min-height:42px}
+  .f .toggle button{flex:1; padding:7px 8px; white-space:nowrap}
+  .f #limit{max-width:120px}
+  @media (max-width:900px){ .setup{grid-template-columns:1fr} .pane.student{order:-1} }
   .shortcuts{margin:22px 0 4px}
   .shortcuts h3{font-family:var(--head); font-weight:400; font-size:1.1rem; margin:0 0 10px; color:var(--berry-deep)}
   .shortcuts h3 span{font-family:var(--body); color:var(--soft); font-size:.88rem; margin-inline-start:8px}
@@ -187,27 +204,49 @@
 </header>
 
 <main class="layout">
-  <section class="controls">
-    <div class="who">
-      <input type="text" id="name" placeholder="שם התלמיד/ה" autocomplete="off" aria-label="שם התלמיד/ה">
-      <div class="toggle" id="genderSeg" role="group" aria-label="מגדר">
-        <button type="button" data-v="m" class="on">תלמיד</button>
-        <button type="button" data-v="f">תלמידה</button>
-      </div>
-      <div class="len">
-        <label for="subjectSel">המקצוע שלי</label>
-        <select id="subjectSel" class="subj-sel"></select>
-      </div>
-      <div class="len" id="lenWrap">
-        <span>אורך הנימה</span>
-        <div class="toggle" id="lenSeg" role="group" aria-label="אורך">
-          <button type="button" data-v="compact">תמציתי</button>
-          <button type="button" data-v="normal" class="on">רגיל</button>
-          <button type="button" data-v="rich">מורחב</button>
-        </div>
+  <section class="setup" aria-label="פרטי המורה והתלמיד">
+    <div class="pane teacher">
+      <h2 class="pane-title">המורה</h2>
+      <div class="fields">
+        <div class="f f-wide"><label for="sign">השם שלך (לחתימה)</label><input type="text" id="sign" value="" placeholder="למשל: רונית" autocomplete="off"></div>
+        <div class="f"><span class="lbl">אני כותב/ת בלשון</span>
+          <div class="toggle" id="teacherSeg" role="group" aria-label="לשון המורה">
+            <button type="button" data-v="m" class="on">מורה</button>
+            <button type="button" data-v="f">מורָה</button>
+          </div>
+          <input type="hidden" id="teacherG" value="m"></div>
+        <div class="f"><label for="subjectSel">המקצוע שלי</label><select id="subjectSel" class="subj-sel"></select></div>
+        <div class="f"><label for="closing">משפט סיום</label>
+          <select id="closing">
+            <option value="__var__">מגוון (משתנה)</option>
+            <option value="בהצלחה במחצית הבאה,">בהצלחה במחצית הבאה</option>
+            <option value="בהצלחה בהמשך השנה,">בהצלחה בהמשך השנה</option>
+            <option value="חופשה נעימה ובהצלחה בשנה הבאה,">חופשה נעימה ובהצלחה בשנה הבאה</option>
+            <option value="באהבה ובהערכה,">באהבה ובהערכה</option>
+            <option value="">בלי משפט סיום</option>
+          </select></div>
+        <div class="f"><label for="limit">מגבלת תווים</label><input type="number" id="limit" min="0" step="50" value="0" title="0 = בלי מגבלה"></div>
       </div>
     </div>
-
+    <div class="pane student">
+      <h2 class="pane-title">התלמיד/ה</h2>
+      <div class="fields">
+        <div class="f f-wide"><label for="name">שם התלמיד/ה</label><input type="text" id="name" class="big" placeholder="שם פרטי" autocomplete="off"></div>
+        <div class="f f-wide"><span class="lbl">מגדר</span>
+          <div class="toggle" id="genderSeg" role="group" aria-label="מגדר">
+            <button type="button" data-v="m" class="on">תלמיד</button>
+            <button type="button" data-v="f">תלמידה</button>
+          </div></div>
+        <div class="f f-wide" id="lenWrap"><span class="lbl">אורך הנימה</span>
+          <div class="toggle" id="lenSeg" role="group" aria-label="אורך">
+            <button type="button" data-v="compact">תמציתי</button>
+            <button type="button" data-v="normal" class="on">רגיל</button>
+            <button type="button" data-v="rich">מורחב</button>
+          </div></div>
+      </div>
+    </div>
+  </section>
+  <section class="controls">
     <div class="shortcuts">
       <h3>פרופילים מוכנים<span>נקודת התחלה בלבד: אחרי הלחיצה בודקים מה סומן ומבטלים מה שלא מתאים</span></h3>
       <div class="presets" id="presets"></div>
@@ -281,23 +320,6 @@
       </div>
     </details>
 
-    <details class="drawer" id="settingsCard">
-      <summary>הגדרות <small>חתימה, סיום, מקצוע ומגבלת תווים</small></summary>
-      <div class="in settings">
-        <div><label for="sign">חתימה (השם שלך)</label><input type="text" id="sign" value="" placeholder="למשל: המחנכת, רונית"></div>
-        <div><label for="teacherG">אני כותב/ת בלשון</label><select id="teacherG"><option value="m">מורה (זכר): אני מעריך, אני בטוח</option><option value="f">מורָה (נקבה): אני מעריכה, אני בטוחה</option></select></div>
-        <div><label for="closing">משפט סיום בתעודה</label>
-          <select id="closing">
-            <option value="__var__">מגוון (משתנה בין תלמידים)</option>
-            <option value="בהצלחה במחצית הבאה,">בהצלחה במחצית הבאה</option>
-            <option value="בהצלחה בהמשך השנה,">בהצלחה בהמשך השנה</option>
-            <option value="חופשה נעימה ובהצלחה בשנה הבאה,">חופשה נעימה ובהצלחה בשנה הבאה</option>
-            <option value="באהבה ובהערכה,">באהבה ובהערכה</option>
-            <option value="">בלי משפט סיום</option>
-          </select></div>
-        <div><label for="limit">מגבלת תווים (0 בלי מגבלה)</label><input type="number" id="limit" min="0" step="50" value="0"></div>
-      </div>
-    </details>
   </aside>
 </main>
 
@@ -1584,7 +1606,13 @@ function setTheme(th){
 document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => setTheme(s.dataset.theme)));
 setTheme(store.get('nima_theme', 'sea'));
 
-if (!$('sign').value.trim()) $('settingsCard').open = true;
+$('teacherSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  $('teacherG').value = b.dataset.v; store.set('nima_teacherG', b.dataset.v);
+  $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
+}));
+{ const tg = store.get('nima_teacherG', 'm'); $('teacherG').value = tg; $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === tg)); }
+const markSign = () => $('sign').classList.toggle('need', !$('sign').value.trim());
+$('sign').addEventListener('input', markSign); markSign();
 renderList(); renderRoster(); render();
 
 </script>

@@ -81,6 +81,13 @@
   .f .toggle button{flex:1; padding:7px 8px; white-space:nowrap}
   .f #limit{max-width:120px}
   @media (max-width:900px){ .setup{grid-template-columns:1fr} .pane.student{order:-1} }
+  .structure{margin:16px 0 0; background:var(--card); border-radius:18px; padding:12px 16px; box-shadow:0 8px 24px -20px rgba(var(--sh),.35); font-size:.92rem; color:var(--soft)}
+  .structure b{color:var(--berry-deep); font-weight:700}
+  .structure ol{margin:6px 0 4px; padding-inline-start:22px; color:var(--ink)}
+  .structure li{margin:2px 0}
+  .structure small{display:block}
+  .mark.on.unused{opacity:.55; text-decoration:line-through; text-decoration-thickness:2px}
+  .dropped{margin:8px 0 0; font-size:.86rem; color:#a0522d; background:#fff6ec; border-radius:10px; padding:6px 10px}
   .shortcuts{margin:22px 0 4px}
   .shortcuts h3{font-family:var(--head); font-weight:400; font-size:1.1rem; margin:0 0 10px; color:var(--berry-deep)}
   .shortcuts h3 span{font-family:var(--body); color:var(--soft); font-size:.88rem; margin-inline-start:8px}
@@ -247,24 +254,35 @@
     </div>
   </section>
   <section class="controls">
+    <div class="structure" id="structureBox">
+      <b>מבנה הנימה לתעודה (עד 5 שורות)</b>
+      <ol>
+        <li>פנייה + עד 3 תכונות</li>
+        <li>דבר טוב אחד: הישגים, תהליך, חוזקה במקצוע, תחום, מעורבות או נוכחות</li>
+        <li>עד 3 נקודות לשיפור במשפט אחד</li>
+        <li>מסר לסיום או משפט רגשי (אחד)</li>
+        <li>משפט סיום וחתימה</li>
+      </ol>
+      <small>בחירה חדשה באותה שורה מחליפה את הקודמת. מה שלא נכנס לנימה מסומן בקו.</small>
+    </div>
     <div class="shortcuts">
       <h3>פרופילים מוכנים<span>נקודת התחלה בלבד: אחרי הלחיצה בודקים מה סומן ומבטלים מה שלא מתאים</span></h3>
       <div class="presets" id="presets"></div>
     </div>
 
-    <details class="group" open data-sec="traits" data-hl="yellow"><summary><h2>חוזקות ותכונות</h2><span class="note">כמה שרוצים</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="traits"></div></details>
-    <details class="group" open data-sec="achievement" data-hl="orange"><summary><h2>הישגים</h2><span class="note">אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="achievement"></div></details>
-    <details class="group" open data-sec="process" data-hl="orange"><summary><h2>התהליך במחצית</h2><span class="note">אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="process"></div></details>
-    <details class="group" data-sec="subjects" data-hl="blue"><summary><h2>תחומים בולטים</h2><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="subjects"></div></details>
-    <details class="group" data-sec="activities" data-hl="blue"><summary><h2>מעורבות</h2><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="activities"></div></details>
-    <details class="group" open data-sec="subj" data-hl="blue" id="subjGroup"><summary><h2 id="subjTitle">במקצוע</h2><span class="note">חוזקות ונקודות לשיפור במקצוע</span><span class="count"></span><span class="caret">▾</span></summary>
+    <details class="group" open data-sec="traits" data-hl="yellow"><summary><h2>חוזקות ותכונות</h2><span class="note">עד 3 – שורה 1</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="traits"></div></details>
+    <details class="group" open data-sec="achievement" data-hl="orange"><summary><h2>הישגים</h2><span class="note">שורה 2 – פריט אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="achievement"></div></details>
+    <details class="group" open data-sec="process" data-hl="orange"><summary><h2>התהליך במחצית</h2><span class="note">שורה 2 – פריט אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="process"></div></details>
+    <details class="group" data-sec="subjects" data-hl="blue"><summary><h2>תחומים בולטים</h2><span class="note">שורה 2 – פריט אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="subjects"></div></details>
+    <details class="group" data-sec="activities" data-hl="blue"><summary><h2>מעורבות</h2><span class="note">שורה 2 – פריט אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="activities"></div></details>
+    <details class="group" open data-sec="subj" data-hl="blue" id="subjGroup"><summary><h2 id="subjTitle">במקצוע</h2><span class="note">חוזקה: שורה 2 – לשיפור: שורה 3</span><span class="count"></span><span class="caret">▾</span></summary>
       <p class="sublabel">חוזקות</p><div class="marks" id="subjS"></div>
       <p class="sublabel">לשיפור</p><div class="marks subj-neg" id="subjI"></div>
     </details>
-    <details class="group" open data-sec="challenges" data-hl="pink"><summary><h2>מה צריך לשפר</h2><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="challenges"></div></details>
-    <details class="group" data-sec="emotional" data-hl="lilac"><summary><h2>רגשי וחברתי</h2><span class="note">ניסוח עדין ותומך</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="emotional"></div></details>
-    <details class="group" data-sec="attendance" data-hl="orange"><summary><h2>נוכחות</h2><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="attendance"></div></details>
-    <details class="group" open data-sec="goals" data-hl="green"><summary><h2>מסר לסיום</h2><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="goals"></div></details>
+    <details class="group" open data-sec="challenges" data-hl="pink"><summary><h2>מה צריך לשפר</h2><span class="note">עד 3 יחד עם המקצוע – שורה 3</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="challenges"></div></details>
+    <details class="group" data-sec="emotional" data-hl="lilac"><summary><h2>רגשי וחברתי</h2><span class="note">שורה 4 – אחד, במקום מסר לסיום</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="emotional"></div></details>
+    <details class="group" data-sec="attendance" data-hl="orange"><summary><h2>נוכחות</h2><span class="note">חיובית: שורה 2 – לשיפור: שורה 3</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="attendance"></div></details>
+    <details class="group" open data-sec="goals" data-hl="green"><summary><h2>מסר לסיום</h2><span class="note">שורה 4 – אחד</span><span class="count"></span><span class="caret">▾</span></summary><div class="marks" id="goals"></div></details>
 
     <details class="group" open data-hl="plain"><summary><h2>משפט משלך</h2><span class="caret">▾</span></summary>
       <input type="text" id="custom" class="free" placeholder="יתווסף לנימה כמו שהוא">
@@ -276,6 +294,7 @@
       <div class="sheet-head"><b id="sheetTitle">הנימה</b><small id="sheetKind">לתעודה</small></div>
       <textarea class="page" id="out" placeholder="סמנו תכונות, והנימה תיכתב כאן." aria-label="הנימה האישית"></textarea>
       <div class="meta"><span id="count">0 תווים</span><span id="limitMsg"></span></div>
+      <p class="dropped hidden" id="dropped"></p>
       <div class="sheet-actions">
         <button class="btn ink" id="copy">העתקה</button>
         <button class="btn" id="again" title="אותן בחירות, ניסוח אחר">נוסח אחר</button>
@@ -1172,6 +1191,36 @@ const isOn = k => MULTI.includes(k) ? state[k].length > 0 : state[k] !== OFF[k];
 let seeds = {};
 const pick = (key, arr) => { if (!(key in seeds)) seeds[key] = Math.floor(Math.random()*9973); return arr[seeds[key] % arr.length]; };
 
+
+// ===== מגבלות לפי שורות: בחירה חדשה מחליפה את הישנה =====
+const POOL_MAX = { trait:3, prog:1, imp:3, end:1 };
+const poolOf = (key, id) => {
+  if (key === 'traits') return 'trait';
+  if (['subjS','achievement','process','subjects','activities'].includes(key)) return 'prog';
+  if (['subjI','challenges'].includes(key)) return 'imp';
+  if (['emotional','goals'].includes(key)) return 'end';
+  if (key === 'attendance') return ['full','regular'].includes(id) ? 'prog' : 'imp';
+  return null;
+};
+let tick = 0; const lastSel = {};
+const selectedIn = pool => {
+  const out = [];
+  KEYS.forEach(k => {
+    const vals = MULTI.includes(k) ? state[k] : (isOn(k) ? [state[k]] : []);
+    vals.forEach(id => { if (poolOf(k, id) === pool) out.push({ k, id }); });
+  });
+  return out;
+};
+const markLabel = (k, id) => { const el = document.querySelector(`#${k} .mark[data-id="${id}"]`); return el ? el.textContent : id; };
+function unselect(k, id){ if (MULTI.includes(k)){ const i = state[k].indexOf(id); if (i >= 0) state[k].splice(i,1); } else state[k] = OFF[k]; syncKey(k); }
+function enforcePool(pool, quiet){
+  const items = selectedIn(pool), max = POOL_MAX[pool];
+  if (!pool || items.length <= max) return;
+  items.sort((a,b) => (lastSel[a.k+':'+a.id] || 0) - (lastSel[b.k+':'+b.id] || 0));
+  const removed = items.slice(0, items.length - max);
+  removed.forEach(x => unselect(x.k, x.id));
+  if (!quiet) toast(`בשורה הזו נכנס${max > 1 ? 'ים עד ' + max : ' פריט אחד'}. הוחלף: ${removed.map(x => markLabel(x.k, x.id)).join(', ')}`);
+}
 function makeMarks(key, items){
   const box = $(key); box.innerHTML = '';
   const multi = MULTI.includes(key);
@@ -1179,8 +1228,10 @@ function makeMarks(key, items){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mark'; b.textContent = it.label; b.dataset.id = it.id;
     b.addEventListener('click', () => {
-      if (multi){ const i = state[key].indexOf(it.id); i >= 0 ? state[key].splice(i,1) : state[key].push(it.id); }
-      else state[key] = state[key] === it.id ? OFF[key] : it.id;   // לחיצה נוספת מבטלת
+      let added = false;
+      if (multi){ const i = state[key].indexOf(it.id); if (i >= 0) state[key].splice(i,1); else { state[key].push(it.id); added = true; } }
+      else { if (state[key] === it.id) state[key] = OFF[key]; else { state[key] = it.id; added = true; } }   // לחיצה נוספת מבטלת
+      if (added){ lastSel[key+':'+it.id] = ++tick; enforcePool(poolOf(key, it.id)); }
       syncKey(key); render();
     });
     box.appendChild(b);
@@ -1207,6 +1258,7 @@ function setSeg(id, key, v, after){
 }
 function updateModeUI(){
   const long = state.mode === 'long';
+  $('structureBox').classList.toggle('hidden', !long);
   $('lenWrap').classList.toggle('hidden', !long);
   $('sheetKind').textContent = long ? `לתעודה, עד ${ {compact:3, normal:4, rich:5}[state.len] } שורות` : 'ליום הורים, 2–3 משפטים';
 }
@@ -1219,71 +1271,76 @@ const listSentence = (key, tpls, items) => g(pick(key, tpls)).replace('{list}', 
 const hasAny = () => !!(nameVal() || custom() || KEYS.some(isOn));
 
 function buildLong(){
-  // תעודה: כל הנימה, כולל הפנייה והחתימה, עד 5 שורות (תמציתי 3, רגיל 4, מורחב 5). כל משפט בשורה משלו.
+  // תעודה: שורה 1 פנייה+תכונות, 2 דבר טוב, 3 לשיפור, 4 מסר/רגשי, 5 סיום וחתימה. סך הכול עד 5 שורות.
   const m = isM(), name = nameVal(), L = state.len;
+  const first = s => { const i = s.search(/[.!?](\s|$)/); return i > 0 ? s.slice(0, i+1) : s; };
   const closeRaw = $('closing').value === '__var__' ? pick('close', CLOSINGS) : $('closing').value;
   const endLine = [closeRaw, $('sign').value.trim()].filter(Boolean).join(' ').replace(/,$/, '');
   const TOTAL = L === 'compact' ? 3 : L === 'rich' ? 5 : 4;
-  const MAX = Math.max(1, TOTAL - 1 - (endLine ? 1 : 0));
-  const first = s => { const i = s.search(/[.!?](\s|$)/); return i > 0 ? s.slice(0, i+1) : s; };
-  const greet = name ? pick('greet', [`${name} ${m?'היקר':'היקרה'},`, `ל${name} ${m?'היקר':'היקרה'},`, `${name} ${m?'יקר':'יקרה'},`])
-                     : (m ? 'תלמיד יקר,' : 'תלמידה יקרה,');
+  const CONTENT = Math.max(1, TOTAL - (endLine ? 1 : 0));
+  const greet = name ? pick('greet', [`${name} ${m?'היקר':'היקרה'},`, `${name} ${m?'יקר':'יקרה'},`]) : (m ? 'תלמיד יקר,' : 'תלמידה יקרה,');
   const sub = curSub();
-  const att = byId(attendanceData, state.attendance);
+  const lines = [];
 
-  // כל המועמדים: משפט אחד לכל פריט, לפי סדר הקריאה. pr = עדיפות (נמוך = חשוב יותר)
-  const C = [];
-  const nS = s => (s.match(/[.!?](\s|$)/g) || []).length || 1;
-  const add = (grp, text, pr, whole) => { if (text){ const tx = whole ? text : first(text); C.push({ grp, text: tx, n: nS(tx), pr, i: C.length }); } };
-  state.traits.forEach((id, k) => { const d = byId(traitsData,id); add('pos', pick('t:'+id, m ? d.m : d.f), k === 0 ? 1 : 5 + k); });
-  if (sub) state.subjS.forEach((id, k) => { const it = subItem('sItems', id); if (it) add('subj', g(pick('ss:'+it.id, it.arr)), k === 0 ? 3 : 6 + k); });
-  const subj = state.subjects.map(id => byId(subjectsData,id));
-  if (subj.length) add('pos', listSentence('subj', SUBJECT_LONG, subj), 8);
-  const acts = state.activities.map(id => byId(activitiesData,id));
-  if (acts.length) add('pos', listSentence('act', ACT_LONG, acts), 8);
-  const ach = byId(achievementData, state.achievement);
-  if (ach && ach.long) add('prog', g(pick('a:'+ach.id, ach.long)), 3);
-  if (state.process !== 'none'){ const p = byId(processData, state.process); add('prog', pick('p:'+p.id, m ? p.m : p.f), 4); }
-  if (att && att.short) add('prog', g(att.long), 9);
-  // כל הנקודות לשיפור במשפט אחד (עד 3)
-  const phrases = [...(sub ? state.subjI.map(id => subItem('iItems', id)).filter(Boolean).map(it => it.phrase) : []),
-                   ...state.challenges.map(id => byId(challengesData,id).phrase), ...((att && att.phrases) || [])].slice(0, 3);
-  if (phrases.length) add('neg', g(pick('negL', [
+  // שורה 1: תכונות
+  const tr = state.traits.slice(0, 3);
+  if (tr.length === 1){ const d = byId(traitsData, tr[0]); lines.push({ k:'L1', ids: tr.map(id => 'traits:'+id), text: first(pick('t:'+tr[0], m ? d.m : d.f)) }); }
+  else if (tr.length > 1){
+    const adjs = tr.map(id => g(TRAIT_ADJ[id] || '')).filter(Boolean);
+    lines.push({ k:'L1', ids: tr.map(id => 'traits:'+id), text: g(pick('l1', [
+      '{אתה תלמיד|את תלמידה} {list}, ונעים מאוד ללמד אותך.',
+      '{אתה תלמיד|את תלמידה} {list}, ותענוג לראות אותך בכיתה.',
+      'ראיתי בך במחצית הזו {תלמיד|תלמידה} {list}.'
+    ])).replace('{list}', joinHe(adjs)) });
+  }
+
+  // שורה 2: דבר טוב אחד
+  const pg = selectedIn('prog')[0];
+  if (pg){
+    let tx = '';
+    if (pg.k === 'subjS'){ const it = subItem('sItems', pg.id); if (it) tx = `${sub.pre}, ` + first(g(pick('ss:'+it.id, it.arr))); }
+    else if (pg.k === 'achievement'){ const a = byId(achievementData, pg.id); tx = first(g(pick('a:'+a.id, a.long))); }
+    else if (pg.k === 'process'){ const p = byId(processData, pg.id); tx = first(pick('p:'+p.id, m ? p.m : p.f)); }
+    else if (pg.k === 'subjects') tx = listSentence('subj', SUBJECT_LONG, [byId(subjectsData, pg.id)]);
+    else if (pg.k === 'activities') tx = listSentence('act', ACT_LONG, [byId(activitiesData, pg.id)]);
+    else if (pg.k === 'attendance') tx = g(byId(attendanceData, pg.id).long);
+    if (tx) lines.push({ k:'L2', ids:[pg.k+':'+pg.id], text: tx });
+  }
+
+  // שורה 3: לשיפור, עד 3 במשפט אחד
+  const imp = selectedIn('imp');
+  const phrases = imp.map(x => x.k === 'subjI' ? (subItem('iItems', x.id) || {}).phrase : x.k === 'challenges' ? byId(challengesData, x.id).phrase : (byId(attendanceData, x.id).phrases || [])[0]).filter(Boolean);
+  if (phrases.length) lines.push({ k:'L3', ids: imp.map(x => x.k+':'+x.id), text: g(pick('negL', [
     'כדאי לך להקפיד יותר על {list}, ואני בטוח {שתצליח|שתצליחי}.',
     'אשמח לראות אותך {מקפיד|מקפידה} יותר על {list}.',
     'כדי להמשיך להתקדם, חשוב {שתקפיד|שתקפידי} יותר על {list}.',
     'המשימה שלך להמשך היא להקפיד יותר על {list}, ואני כאן כדי לעזור.'
-  ])).replace('{list}', joinHe(phrases)), 2, true);
-  state.emotional.forEach((id, k) => add('emo', g(pick('e:'+id, byId(emotionalData,id).long)), k === 0 ? 4 : 9, true));
-  const c = custom(); if (c) C.push({ grp:'custom', text:c, n:nS(c), pr:0, i:C.length });
-  state.goals.forEach((id, k) => { const d = byId(goalsData,id); add('goal', pick('g:'+id, m ? d.m : d.f), k === 0 ? 1 : 9 + k); });
+  ])).replace('{list}', joinHe(phrases)) });
 
-  // בוחרים עד MAX לפי עדיפות, ומחזירים לסדר הקריאה
-  let used = 0; const picked = [];
-  C.slice().sort((a,b) => a.pr - b.pr || a.i - b.i).forEach(x => { if (used + x.n <= MAX){ picked.push(x); used += x.n; } });
-  let chosen = picked.sort((a,b) => a.i - b.i);
-  if (!chosen.length) chosen = [{ grp:'pos', text: m ? 'הנך נער נפלא, ונעים לראות אותך בכיתה.' : 'הינך נערה נפלאה, ונעים לראות אותך בכיתה.' }];
+  // שורה 4: מסר לסיום או רגשי
+  const en = selectedIn('end')[0];
+  if (en){
+    if (en.k === 'goals'){ const d = byId(goalsData, en.id); let tx = first(pick('g:'+en.id, m ? d.m : d.f)); const gt = pick('goalT', GOAL_TRANSITIONS); if (gt) tx = gt + ' ' + tx; lines.push({ k:'L4', ids:['goals:'+en.id], text: tx }); }
+    else lines.push({ k:'L4', ids:['emotional:'+en.id], text: g(pick('e:'+en.id, byId(emotionalData, en.id).long)) });
+  }
+  const c = custom(); if (c) lines.push({ k:'C', ids:[], text: c });
 
-  // משפט פתיחה ואיחול רק אם נשאר מקום
-  if (L !== 'compact' && used < MAX){ const op = g(pick('open', L === 'rich' ? OPENINGS : OPENINGS_NORMAL)); if (op){ chosen.unshift({ grp:'open', text: op }); used++; } }
-  if (L !== 'compact' && used < MAX){ const w = g(pick('wish', L === 'rich' ? WISHES : WISHES_NORMAL)); if (w){ chosen.push({ grp:'wish', text: w }); used++; } }
+  // אם יש יותר מדי שורות (אורך רגיל/תמציתי): מורידים לפי הסדר הזה
+  const dropOrder = ['L2','L4','L3','C','L1'];
+  while (lines.length > CONTENT){ const k = dropOrder.find(d => lines.some(x => x.k === d)); lines.splice(lines.findIndex(x => x.k === k), 1); }
+  if (!lines.length) lines.push({ k:'D', ids:[], text: m ? 'הנך נער נפלא, ונעים לראות אותך בכיתה.' : 'הינך נערה נפלאה, ונעים לראות אותך בכיתה.' });
+  if (L !== 'compact' && lines.length < CONTENT){ const w = g(pick('wish', WISHES)); if (w) lines.push({ k:'W', ids:[], text: w }); }
 
-  // מעברים כקידומת בלבד (לא מוסיפים משפטים)
-  let subjPrefixed = false, negDone = false, goalDone = false;
-  const hasPosBefore = idx => chosen.slice(0, idx).some(x => ['pos','subj','prog'].includes(x.grp));
-  chosen.forEach((x, idx) => {
-    if (sub && !subjPrefixed && x.grp === 'subj'){ x.text = `${sub.pre}, ` + x.text; subjPrefixed = true; }
-    else if (x.grp === 'neg' && !negDone && hasPosBefore(idx)){
-      if (!/^(כדי|המשימה)/.test(x.text)){ const tr = pick('negTp', NEG_TRANSITIONS.filter(t => t.pre)); x.text = tr.pre + x.text; }
-    }
-    if (x.grp === 'neg') negDone = true;
-    if (x.grp === 'goal' && !goalDone && L !== 'compact'){ const gt = pick('goalT', GOAL_TRANSITIONS); if (gt) x.text = gt + ' ' + x.text; goalDone = true; }
-  });
+  // מעבר לפני הנקודות לשיפור
+  const i3 = lines.findIndex(x => x.k === 'L3');
+  if (i3 > 0 && !/^(כדי|המשימה)/.test(lines[i3].text)){ const tr2 = pick('negTp', NEG_TRANSITIONS.filter(x => x.pre)); lines[i3].text = tr2.pre + lines[i3].text; }
 
-  // שורה לכל משפט (פריט עם שני משפטים נשאר בשורה אחת רק אם אין מקום – לכן מפצלים אותו)
-  const bodyLines = [];
-  chosen.forEach(x => (x.text.match(/[^.!?]+[.!?]+/g) || [x.text]).forEach(s => bodyLines.push(s.trim())));
-  return [greet, ...bodyLines, endLine].filter(Boolean).join('\n');
+  // מה לא נכנס
+  const used = new Set(lines.flatMap(x => x.ids));
+  state._unused = KEYS.flatMap(k => (MULTI.includes(k) ? state[k] : (isOn(k) ? [state[k]] : [])).map(id => k+':'+id)).filter(x => !used.has(x));
+
+  lines[0].text = greet + ' ' + lines[0].text;
+  return [...lines.map(x => x.text), endLine].filter(Boolean).join('\n');
 }
 
 function buildShort(){
@@ -1338,10 +1395,19 @@ const TEACHER_F = [
   [/ומעריך(?= זאת)/g, 'ומעריכה'], [/ומאמין בך/g, 'ומאמינה בך'], [/מאחל לך/g, 'מאחלת לך']
 ];
 const teacherVoice = s => $('teacherG').value === 'f' ? TEACHER_F.reduce((acc, [re, to]) => acc.replace(re, to), s) : s;
+function markUnused(){
+  document.querySelectorAll('.mark.unused').forEach(el => { el.classList.remove('unused'); el.removeAttribute('title'); });
+  const list = state.mode === 'long' ? (state._unused || []) : [];
+  const names = [];
+  list.forEach(x => { const i = x.indexOf(':'); const k = x.slice(0, i), id = x.slice(i+1); const el = document.querySelector(`#${k} .mark[data-id="${id}"]`); if (el){ el.classList.add('unused'); el.title = 'לא נכנס לנימה: אין מקום באורך שנבחר'; names.push(el.textContent); } });
+  $('dropped').textContent = names.length ? `לא נכנסו לנימה (אין מקום באורך הזה): ${names.join(', ')}` : '';
+  $('dropped').classList.toggle('hidden', !names.length);
+}
 function render(){
+  state._unused = [];
   $('out').value = hasAny() ? teacherVoice(state.mode === 'long' ? buildLong() : buildShort()) : '';
   $('sheetTitle').textContent = nameVal() ? `הנימה של ${nameVal()}` : 'הנימה';
-  autosize(); updateCount();
+  autosize(); updateCount(); markUnused();
 }
 function autosize(){ const o = $('out'); o.style.height = 'auto'; o.style.height = Math.max(300, o.scrollHeight + 4) + 'px'; }
 function reroll(){ seeds = {}; render(); }
@@ -1373,6 +1439,8 @@ async function copyCurrent(){
 function applyPreset(p){
   Object.assign(state, EMPTY(), JSON.parse(JSON.stringify(p.s)));
   seeds = {};
+  { let tk = 1e6; KEYS.forEach(k => { (MULTI.includes(k) ? state[k] : (isOn(k) ? [state[k]] : [])).slice().reverse().forEach(id => { lastSel[k+':'+id] = tk--; }); }); }
+  ['trait','prog','imp','end'].forEach(pl => enforcePool(pl, true));
   syncAll();
   KEYS.forEach(k => { if (isOn(k)) { const d = document.querySelector(`[data-sec="${k}"]`); if (d) d.open = true; } });
   render();

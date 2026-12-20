@@ -88,6 +88,16 @@
   .structure small{display:block}
   .mark.on.unused{opacity:.55; text-decoration:line-through; text-decoration-thickness:2px}
   .dropped{margin:8px 0 0; font-size:.86rem; color:#a0522d; background:#fff6ec; border-radius:10px; padding:6px 10px}
+  .help-btn{border:1.5px solid var(--line); background:#fff; color:var(--berry-deep); border-radius:999px; padding:7px 14px; font-weight:700; cursor:pointer}
+  .help-btn:hover{background:var(--blush)}
+  .help-overlay{position:fixed; inset:0; background:rgba(20,24,30,.45); z-index:20; display:flex; align-items:flex-start; justify-content:center; padding:24px 12px; overflow:auto}
+  .help-box{position:relative; background:#fff; border-radius:22px; max-width:640px; width:100%; padding:22px 24px 20px; box-shadow:0 30px 60px -20px rgba(0,0,0,.4); line-height:1.6}
+  .help-box h2{font-family:var(--head); font-weight:400; color:var(--berry); margin:0 0 6px; font-size:1.5rem}
+  .help-box h3{margin:14px 0 4px; font-size:1.02rem; color:var(--berry-deep)}
+  .help-box p{margin:4px 0}
+  .help-box ol{margin:4px 0; padding-inline-start:22px}
+  .help-warn{background:#fff6ec; color:#8a4a12; border-radius:10px; padding:6px 10px}
+  .help-close{position:absolute; top:12px; left:12px; border:0; background:var(--bg); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem}
   .shortcuts{margin:22px 0 4px}
   .shortcuts h3{font-family:var(--head); font-weight:400; font-size:1.1rem; margin:0 0 10px; color:var(--berry-deep)}
   .shortcuts h3 span{font-family:var(--body); color:var(--soft); font-size:.88rem; margin-inline-start:8px}
@@ -195,6 +205,7 @@
     <p>נימות אישיות לתעודה וליום הורים. מסמנים, והנימה נכתבת.</p>
   </div>
   <div class="head-side">
+    <button type="button" class="help-btn" id="helpBtn">איך משתמשים?</button>
     <div class="toggle" id="modeSeg" role="group" aria-label="סוג הנימה">
       <button type="button" data-v="long" class="on">לתעודה</button>
       <button type="button" data-v="short">ליום הורים</button>
@@ -348,6 +359,35 @@
   <button class="btn" id="mView">לנימה</button>
   <button class="btn" id="mAgain">נוסח אחר</button>
   <button class="btn ink" id="mCopy">העתקה</button>
+</div>
+<div class="help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-box">
+    <button type="button" class="help-close" id="helpClose" aria-label="סגירה">✕</button>
+    <h2 id="helpTitle">איך משתמשים בממני אליך</h2>
+    <h3>פעם אחת בהתחלה</h3>
+    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. האתר זוכר את זה בדפדפן שלכם.</p>
+    <h3>לכל תלמיד</h3>
+    <ol>
+      <li>בוחרים למעלה "לתעודה" או "ליום הורים".</li>
+      <li>כותבים שם פרטי ובוחרים תלמיד או תלמידה.</li>
+      <li>מסמנים מה מתאים. הנימה נכתבת ומתעדכנת בכל לחיצה. לחיצה נוספת מבטלת.</li>
+      <li>"נוסח אחר" מחליף ניסוח. אפשר לערוך את הטקסט ישירות.</li>
+      <li>לוחצים "העתקה" ומדביקים במערכת.</li>
+    </ol>
+    <h3>הנימה לתעודה: עד 5 שורות</h3>
+    <ol>
+      <li>פנייה ועד 3 תכונות</li>
+      <li>דבר טוב אחד: הישגים, תהליך, חוזקה במקצוע, תחום, מעורבות או נוכחות</li>
+      <li>עד 3 נקודות לשיפור במשפט אחד</li>
+      <li>מסר לסיום או משפט רגשי (אחד)</li>
+      <li>משפט סיום וחתימה</li>
+    </ol>
+    <p>בחירה חדשה באותה שורה מחליפה את הקודמת. מה שלא נכנס לנימה מסומן בקו. ליום הורים יוצאים 2–3 משפטים בלבד.</p>
+    <h3>לכיתה שלמה</h3>
+    <p>ב"שמות הכיתה" מעלים קובץ אקסל או מדביקים שמות. אחרי כל תלמיד: "שמירה" ואז "התלמיד הבא". בסוף, ב"נימות שמורות": "העתקה לאקסל" או "העתקה לוורד".</p>
+    <p class="help-warn">הנימות נשמרות רק בדפדפן שבו עבדתם. העתיקו לאקסל בסוף כל כיתה.</p>
+    <p>פרופילים מוכנים הם רק הצעה: תמיד בודקים מה סומן ומבטלים מה שלא מתאים.</p>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1681,6 +1721,13 @@ $('teacherSeg').querySelectorAll('button').forEach(b => b.addEventListener('clic
 { const tg = store.get('nima_teacherG', 'm'); $('teacherG').value = tg; $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === tg)); }
 const markSign = () => $('sign').classList.toggle('need', !$('sign').value.trim());
 $('sign').addEventListener('input', markSign); markSign();
+const openHelp = () => { $('helpOverlay').classList.remove('hidden'); $('helpClose').focus(); };
+const closeHelp = () => { $('helpOverlay').classList.add('hidden'); $('helpBtn').focus(); };
+$('helpBtn').addEventListener('click', openHelp);
+$('helpClose').addEventListener('click', closeHelp);
+$('helpOverlay').addEventListener('click', e => { if (e.target === $('helpOverlay')) closeHelp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpOverlay').classList.contains('hidden')) closeHelp(); });
+if (!store.get('nima_seenHelp', false)) { openHelp(); store.set('nima_seenHelp', true); }
 renderList(); renderRoster(); render();
 
 </script>

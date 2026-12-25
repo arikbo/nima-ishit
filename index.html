@@ -245,7 +245,7 @@
         <button type="button" data-v="personal">מחשב אישי</button>
       </div>
       <p class="device-note" id="sharedNote">שום דבר לא נשמר במחשב. ברענון או בסגירת הדף יימחקו השם שלכם, הנימות השמורות ושמות הכיתה. העתיקו את הנימות לאקסל לפני שיוצאים.</p>
-      <p class="device-note personal hidden" id="personalNote">האתר זוכר את השם, ההגדרות והנימות במחשב הזה. לא לבחור באפשרות הזו במחשב שמורים אחרים משתמשים בו.</p>
+      <p class="device-note personal hidden" id="personalNote">האתר זוכר את השם, ההגדרות והנימות במחשב הזה, ומוחק אותם לבד אחרי שבוע בלי שימוש. לא לבחור באפשרות הזו במחשב שמורים אחרים משתמשים בו.</p>
     </div>
     <div class="pane teacher">
       <div class="pane-head"><h2 class="pane-title">המורה<span id="teacherNow"></span></h2>
@@ -395,7 +395,7 @@
     <button type="button" class="help-close" id="helpClose" aria-label="סגירה">✕</button>
     <h2 id="helpTitle">איך משתמשים בממני אליך</h2>
     <h3>פעם אחת בהתחלה</h3>
-    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. בבחירה "המחשב הזה" מסמנים משותף (בית ספרי) או אישי. במחשב משותף שום דבר לא נשמר: ברענון או בסגירה הכול נמחק, לכן מעתיקים את הנימות לאקסל לפני שיוצאים. במחשב אישי האתר זוכר את הפרטים והנימות.</p>
+    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. בבחירה "המחשב הזה" מסמנים משותף (בית ספרי) או אישי. במחשב משותף שום דבר לא נשמר: ברענון או בסגירה הכול נמחק, לכן מעתיקים את הנימות לאקסל לפני שיוצאים. במחשב אישי האתר זוכר את הפרטים והנימות, ומוחק אותם לבד אחרי שבוע בלי שימוש.</p>
     <h3>לכל תלמיד</h3>
     <ol>
       <li>בוחרים למעלה "לתעודה" או "ליום הורים".</li>
@@ -1262,12 +1262,20 @@ const mem = {};
 if (lsGet('nima_device') === null) lsSet('nima_device', (lsGet('nima_list') || []).length || lsGet('nima_sign') ? 'personal' : 'shared');
 const isShared = () => lsGet('nima_device') !== 'personal';
 if (isShared()) PERSONAL.forEach(lsDel);
+// תפוגה: במחשב אישי הנתונים נמחקים אחרי שבוע בלי שימוש
+const EXPIRE_MS = 7 * 24 * 60 * 60 * 1000;
+let expiredNow = false;
+if (!isShared()){
+  const last = lsGet('nima_lastUse');
+  if (last && Date.now() - last > EXPIRE_MS && PERSONAL.size && [...PERSONAL].some(k => lsGet(k) !== null)){ PERSONAL.forEach(lsDel); expiredNow = true; }
+  lsSet('nima_lastUse', Date.now());
+}
 const store = {
   get(k,d){ if (PERSONAL.has(k) && isShared()) return k in mem ? mem[k] : d; const v = lsGet(k); return v === null ? d : v; },
-  set(k,v){ if (PERSONAL.has(k) && isShared()){ mem[k] = v; return; } lsSet(k, v); }
+  set(k,v){ if (PERSONAL.has(k) && isShared()){ mem[k] = v; return; } lsSet(k, v); if (PERSONAL.has(k)) lsSet('nima_lastUse', Date.now()); }
 };
 function setDevice(mode){
-  if (mode === 'personal'){ lsSet('nima_device', 'personal'); Object.keys(mem).forEach(k => lsSet(k, mem[k])); }
+  if (mode === 'personal'){ lsSet('nima_device', 'personal'); Object.keys(mem).forEach(k => lsSet(k, mem[k])); lsSet('nima_lastUse', Date.now()); }
   else { PERSONAL.forEach(k => { const v = lsGet(k); if (v !== null) mem[k] = v; lsDel(k); }); lsSet('nima_device', 'shared'); }
 }
 const MULTI = ['subjS','subjI','traits','subjects','activities','challenges','emotional','goals'];
@@ -1838,6 +1846,7 @@ function syncDevice(){
 }
 $('deviceSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   setDevice(b.dataset.v); syncDevice();
+if (expiredNow) setTimeout(() => toast('עבר שבוע מהשימוש האחרון, ולכן הנתונים השמורים נמחקו'), 600);
   toast(b.dataset.v === 'shared' ? 'מצב מחשב משותף: הנתונים יימחקו בסגירה או ברענון' : 'מצב מחשב אישי: האתר יזכור אתכם במחשב הזה');
 }));
 syncDevice();

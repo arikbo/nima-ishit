@@ -105,6 +105,7 @@
   .chooser p{margin:0 0 10px; font-weight:600; line-height:1.5}
   .chooser-btns{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
   @media (max-width:900px){ .chooser{bottom:76px} }
+  .shared-note{grid-column:1/-1; margin:0; background:#fff6ec; color:#8a4a12; border-radius:14px; padding:8px 14px; font-size:.92rem}
   .shortcuts{margin:22px 0 4px}
   .shortcuts h3{font-family:var(--head); font-weight:400; font-size:1.1rem; margin:0 0 10px; color:var(--berry-deep)}
   .shortcuts h3 span{font-family:var(--body); color:var(--soft); font-size:.88rem; margin-inline-start:8px}
@@ -256,6 +257,11 @@
             <option value="באהבה ובהערכה,">באהבה ובהערכה</option>
             <option value="">בלי משפט סיום</option>
           </select></div>
+        <div class="f f-wide"><span class="lbl">המחשב הזה (בבית הספר בוחרים "משותף")</span>
+          <div class="toggle" id="deviceSeg" role="group" aria-label="סוג המחשב">
+            <button type="button" data-v="shared">משותף: לא לשמור</button>
+            <button type="button" data-v="personal">אישי: לזכור</button>
+          </div></div>
         <div class="f"><label for="limit">מגבלת תווים</label><input type="number" id="limit" min="0" step="50" value="0" title="0 = בלי מגבלה"></div>
       </div>
     </div>
@@ -276,6 +282,7 @@
           </div></div>
       </div>
     </div>
+    <p class="shared-note" id="sharedNote">מחשב משותף: שום דבר לא נשמר במחשב. ברענון או בסגירת הדף יימחקו השם שלכם, הנימות השמורות ושמות הכיתה, ותצטרכו להקליד את השם שוב. העתיקו את הנימות לאקסל לפני שיוצאים.</p>
   </section>
   <section class="controls">
     <div class="structure" id="structureBox">
@@ -378,7 +385,7 @@
     <button type="button" class="help-close" id="helpClose" aria-label="סגירה">✕</button>
     <h2 id="helpTitle">איך משתמשים בממני אליך</h2>
     <h3>פעם אחת בהתחלה</h3>
-    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. האתר זוכר את זה בדפדפן שלכם. במחשב משותף לוחצים "החלפת מורה" כדי להתחיל מחדש.</p>
+    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. בבחירה "המחשב הזה" מסמנים משותף (בית ספרי) או אישי. במחשב משותף שום דבר לא נשמר: ברענון או בסגירה הכול נמחק, לכן מעתיקים את הנימות לאקסל לפני שיוצאים. במחשב אישי האתר זוכר את הפרטים והנימות.</p>
     <h3>לכל תלמיד</h3>
     <ol>
       <li>בוחרים למעלה "לתעודה" או "ליום הורים".</li>
@@ -398,7 +405,7 @@
     <p>כשהשורה מלאה, האתר שואל מה להחליף. מה שלא נכנס לנימה מסומן בקו. ליום הורים יוצאים 2–3 משפטים בלבד.</p>
     <h3>לכיתה שלמה</h3>
     <p>ב"שמות הכיתה" מעלים קובץ אקסל או מדביקים שמות. אחרי כל תלמיד: "שמירה" ואז "התלמיד הבא". בסוף, ב"נימות שמורות": "העתקה לאקסל" או "העתקה לוורד".</p>
-    <p class="help-warn">הנימות נשמרות רק בדפדפן שבו עבדתם. העתיקו לאקסל בסוף כל כיתה.</p>
+    <p class="help-warn">במחשב משותף הנימות נמחקות ברענון או בסגירה. במחשב אישי הן נשמרות רק בדפדפן הזה. בכל מקרה: העתיקו לאקסל בסוף כל כיתה.</p>
     <p>פרופילים מוכנים הם רק הצעה: תמיד בודקים מה סומן ומבטלים מה שלא מתאים.</p>
   </div>
 </div>
@@ -1235,10 +1242,24 @@ const isM = () => state.gender === 'm';
 const g = s => resolve(s, isM());
 const joinHe = arr => arr.length <= 1 ? (arr[0]||'') : arr.slice(0,-1).join(', ') + ' ו' + arr[arr.length-1];
 const byId = (arr, id) => arr.find(x => x.id === id);
+// מחשב משותף: פרטי המורה והנימות נשמרים רק בזיכרון הדף ונמחקים ברענון או בסגירה. מחשב אישי: נשמרים בדפדפן.
+const PERSONAL = new Set(['nima_sign','nima_teacherG','nima_list','nima_roster','nima_subjectSel','nima_closing','nima_limit','nima_nameOrder']);
+const lsGet = k => { try{ const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const lsDel = k => { try{ localStorage.removeItem(k); }catch(e){} };
+const mem = {};
+// מי שכבר עבד באתר על המחשב הזה (יש נתונים שמורים) ממשיך במצב אישי, כדי שלא יאבד נתונים
+if (lsGet('nima_device') === null) lsSet('nima_device', (lsGet('nima_list') || []).length || lsGet('nima_sign') ? 'personal' : 'shared');
+const isShared = () => lsGet('nima_device') !== 'personal';
+if (isShared()) PERSONAL.forEach(lsDel);
 const store = {
-  get(k,d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  get(k,d){ if (PERSONAL.has(k) && isShared()) return k in mem ? mem[k] : d; const v = lsGet(k); return v === null ? d : v; },
+  set(k,v){ if (PERSONAL.has(k) && isShared()){ mem[k] = v; return; } lsSet(k, v); }
 };
+function setDevice(mode){
+  if (mode === 'personal'){ lsSet('nima_device', 'personal'); Object.keys(mem).forEach(k => lsSet(k, mem[k])); }
+  else { PERSONAL.forEach(k => { const v = lsGet(k); if (v !== null) mem[k] = v; lsDel(k); }); lsSet('nima_device', 'shared'); }
+}
 const MULTI = ['subjS','subjI','traits','subjects','activities','challenges','emotional','goals'];
 const KEYS = ['subjS','subjI','traits','achievement','process','subjects','activities','challenges','emotional','attendance','goals'];
 const OFF = { achievement:'none', process:'none', attendance:'skip' };
@@ -1798,6 +1819,22 @@ $('helpClose').addEventListener('click', closeHelp);
 $('helpOverlay').addEventListener('click', e => { if (e.target === $('helpOverlay')) closeHelp(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpOverlay').classList.contains('hidden')) closeHelp(); });
 if (!store.get('nima_seenHelp', false)) { openHelp(); store.set('nima_seenHelp', true); }
+// ===== מחשב משותף / אישי =====
+function syncDevice(){
+  const sh = isShared();
+  $('deviceSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (sh ? 'shared' : 'personal')));
+  $('sharedNote').classList.toggle('hidden', !sh);
+}
+$('deviceSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  setDevice(b.dataset.v); syncDevice();
+  toast(b.dataset.v === 'shared' ? 'מצב מחשב משותף: הנתונים יימחקו בסגירה או ברענון' : 'מצב מחשב אישי: האתר יזכור אתכם במחשב הזה');
+}));
+syncDevice();
+// אזהרה לפני רענון או סגירה במחשב משותף (הדפדפן מציג הודעה כללית משלו)
+window.addEventListener('beforeunload', e => {
+  if (!isShared()) return;
+  if (saved.length || $('sign').value.trim() || $('out').value.trim()){ e.preventDefault(); e.returnValue = ''; }
+});
 renderList(); renderRoster(); render();
 
 </script>

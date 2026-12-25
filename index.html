@@ -98,6 +98,13 @@
   .help-box ol{margin:4px 0; padding-inline-start:22px}
   .help-warn{background:#fff6ec; color:#8a4a12; border-radius:10px; padding:6px 10px}
   .help-close{position:absolute; top:12px; left:12px; border:0; background:var(--bg); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem}
+  .pane-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+  .pane-head .pane-title{margin:0}
+  #teacherNow{color:var(--ink); font-family:var(--body); font-weight:700; font-size:1.05rem}
+  .chooser{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:15; width:min(560px, calc(100% - 24px)); background:#fff; border:2px solid var(--berry); border-radius:18px; padding:14px 16px; box-shadow:0 20px 50px -18px rgba(0,0,0,.45)}
+  .chooser p{margin:0 0 10px; font-weight:600; line-height:1.5}
+  .chooser-btns{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  @media (max-width:900px){ .chooser{bottom:76px} }
   .shortcuts{margin:22px 0 4px}
   .shortcuts h3{font-family:var(--head); font-weight:400; font-size:1.1rem; margin:0 0 10px; color:var(--berry-deep)}
   .shortcuts h3 span{font-family:var(--body); color:var(--soft); font-size:.88rem; margin-inline-start:8px}
@@ -224,7 +231,13 @@
 <main class="layout">
   <section class="setup" aria-label="פרטי המורה והתלמיד">
     <div class="pane teacher">
-      <h2 class="pane-title">המורה</h2>
+      <div class="pane-head"><h2 class="pane-title">המורה<span id="teacherNow"></span></h2>
+        <button type="button" class="btn small hidden" id="switchTeacher">החלפת מורה</button></div>
+      <div class="confirm" id="switchBox">
+        <span>להחליף מורה? הנתונים של המורה הנוכחי יימחקו מהדפדפן הזה: השם, הנימות השמורות ושמות הכיתה. כדאי להעתיק את הנימות לאקסל לפני כן.</span>
+        <button type="button" class="btn small" id="switchYes" style="color:#c0263f">כן, להחליף מורה</button>
+        <button type="button" class="btn small" id="switchNo">ביטול</button>
+      </div>
       <div class="fields">
         <div class="f f-wide"><label for="sign">השם שלך (לחתימה)</label><input type="text" id="sign" value="" placeholder="למשל: רונית" autocomplete="off"></div>
         <div class="f"><span class="lbl">אני כותב/ת בלשון</span>
@@ -274,7 +287,7 @@
         <li>מסר לסיום או משפט רגשי (אחד)</li>
         <li>משפט סיום וחתימה</li>
       </ol>
-      <small>בחירה חדשה באותה שורה מחליפה את הקודמת. מה שלא נכנס לנימה מסומן בקו.</small>
+      <small>כשהשורה מלאה, האתר שואל מה להחליף. מה שלא נכנס לנימה מסומן בקו.</small>
     </div>
     <div class="shortcuts">
       <h3>פרופילים מוכנים<span>נקודת התחלה בלבד: אחרי הלחיצה בודקים מה סומן ומבטלים מה שלא מתאים</span></h3>
@@ -365,7 +378,7 @@
     <button type="button" class="help-close" id="helpClose" aria-label="סגירה">✕</button>
     <h2 id="helpTitle">איך משתמשים בממני אליך</h2>
     <h3>פעם אחת בהתחלה</h3>
-    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. האתר זוכר את זה בדפדפן שלכם.</p>
+    <p>בכרטיס "המורה" כותבים את השם שלכם לחתימה, בוחרים לשון (זכר או נקבה), מקצוע ומשפט סיום. האתר זוכר את זה בדפדפן שלכם. במחשב משותף לוחצים "החלפת מורה" כדי להתחיל מחדש.</p>
     <h3>לכל תלמיד</h3>
     <ol>
       <li>בוחרים למעלה "לתעודה" או "ליום הורים".</li>
@@ -382,12 +395,16 @@
       <li>מסר לסיום או משפט רגשי (אחד)</li>
       <li>משפט סיום וחתימה</li>
     </ol>
-    <p>בחירה חדשה באותה שורה מחליפה את הקודמת. מה שלא נכנס לנימה מסומן בקו. ליום הורים יוצאים 2–3 משפטים בלבד.</p>
+    <p>כשהשורה מלאה, האתר שואל מה להחליף. מה שלא נכנס לנימה מסומן בקו. ליום הורים יוצאים 2–3 משפטים בלבד.</p>
     <h3>לכיתה שלמה</h3>
     <p>ב"שמות הכיתה" מעלים קובץ אקסל או מדביקים שמות. אחרי כל תלמיד: "שמירה" ואז "התלמיד הבא". בסוף, ב"נימות שמורות": "העתקה לאקסל" או "העתקה לוורד".</p>
     <p class="help-warn">הנימות נשמרות רק בדפדפן שבו עבדתם. העתיקו לאקסל בסוף כל כיתה.</p>
     <p>פרופילים מוכנים הם רק הצעה: תמיד בודקים מה סומן ומבטלים מה שלא מתאים.</p>
   </div>
+</div>
+<div class="chooser hidden" id="chooser" role="dialog" aria-live="polite" aria-labelledby="chooserMsg">
+  <p id="chooserMsg"></p>
+  <div class="chooser-btns" id="chooserBtns"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1261,6 +1278,31 @@ function enforcePool(pool, quiet){
   removed.forEach(x => unselect(x.k, x.id));
   if (!quiet) toast(`בשורה הזו נכנס${max > 1 ? 'ים עד ' + max : ' פריט אחד'}. הוחלף: ${removed.map(x => markLabel(x.k, x.id)).join(', ')}`);
 }
+
+// ===== חלון "מה להחליף?" =====
+function applySelect(key, id){
+  if (MULTI.includes(key)){ if (!state[key].includes(id)) state[key].push(id); } else state[key] = id;
+  lastSel[key+':'+id] = ++tick; syncKey(key); render();
+}
+function hideChooser(){ $('chooser').classList.add('hidden'); }
+function showChooser(pool, key, it){
+  const max = POOL_MAX[pool];
+  const lineNo = { trait:1, prog:2, imp:3, end:4 }[pool];
+  const cur = selectedIn(pool);
+  $('chooserMsg').textContent = `בשורה ${lineNo} של הנימה ${max > 1 ? 'נכנסים עד ' + max + ' פריטים' : 'נכנס פריט אחד'}, והיא כבר מלאה. כדי להוסיף את "${it.label}", בחרו מה להחליף:`;
+  const box = $('chooserBtns'); box.innerHTML = '';
+  cur.forEach(x => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small';
+    b.textContent = `להחליף את "${markLabel(x.k, x.id)}"`;
+    b.onclick = () => { unselect(x.k, x.id); applySelect(key, it.id); hideChooser(); toast(`"${markLabel(x.k, x.id)}" הוחלף ב"${it.label}"`); };
+    box.appendChild(b);
+  });
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'link'; c.textContent = 'ביטול, להשאיר כמו שהיה';
+  c.onclick = hideChooser; box.appendChild(c);
+  $('chooser').classList.remove('hidden');
+  box.querySelector('button').focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chooser').classList.contains('hidden')) hideChooser(); });
 function makeMarks(key, items){
   const box = $(key); box.innerHTML = '';
   const multi = MULTI.includes(key);
@@ -1268,10 +1310,19 @@ function makeMarks(key, items){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mark'; b.textContent = it.label; b.dataset.id = it.id;
     b.addEventListener('click', () => {
-      let added = false;
+      let added = false; const prev = multi ? null : state[key];
       if (multi){ const i = state[key].indexOf(it.id); if (i >= 0) state[key].splice(i,1); else { state[key].push(it.id); added = true; } }
       else { if (state[key] === it.id) state[key] = OFF[key]; else { state[key] = it.id; added = true; } }   // לחיצה נוספת מבטלת
-      if (added){ lastSel[key+':'+it.id] = ++tick; enforcePool(poolOf(key, it.id)); }
+      if (added){
+        const pool = poolOf(key, it.id);
+        if (pool && selectedIn(pool).length > POOL_MAX[pool]){
+          // לא מחליפים לבד: מבטלים את הבחירה ושואלים את המורה מה להחליף
+          if (multi) state[key].splice(state[key].indexOf(it.id), 1); else state[key] = prev;
+          syncKey(key); showChooser(pool, key, it);
+          return;
+        }
+        lastSel[key+':'+it.id] = ++tick;
+      }
       syncKey(key); render();
     });
     box.appendChild(b);
@@ -1719,7 +1770,26 @@ $('teacherSeg').querySelectorAll('button').forEach(b => b.addEventListener('clic
   $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render();
 }));
 { const tg = store.get('nima_teacherG', 'm'); $('teacherG').value = tg; $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === tg)); }
-const markSign = () => $('sign').classList.toggle('need', !$('sign').value.trim());
+const markSign = () => {
+  const nm = $('sign').value.trim();
+  $('sign').classList.toggle('need', !nm);
+  $('teacherNow').textContent = nm ? `: ${nm}` : '';
+  $('switchTeacher').classList.toggle('hidden', !nm);
+};
+$('switchTeacher').addEventListener('click', () => $('switchBox').classList.add('show'));
+$('switchNo').addEventListener('click', () => $('switchBox').classList.remove('show'));
+$('switchYes').addEventListener('click', () => {
+  $('sign').value = ''; store.set('nima_sign', '');
+  $('teacherG').value = 'm'; store.set('nima_teacherG', 'm');
+  $('teacherSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'm'));
+  $('closing').value = '__var__'; store.set('nima_closing', '__var__');
+  $('limit').value = '0'; store.set('nima_limit', '0');
+  $('subjectSel').value = 'general'; $('subjectSel').dispatchEvent(new Event('change'));
+  saved = []; store.set('nima_list', saved); roster = []; store.set('nima_roster', roster); curIdx = -1; $('rosterInput').value = '';
+  resetSelections(); renderList(); renderRoster(); markSign();
+  $('switchBox').classList.remove('show'); $('sign').focus();
+  toast('אפשר להתחיל: כתבו את השם שלכם');
+});
 $('sign').addEventListener('input', markSign); markSign();
 const openHelp = () => { $('helpOverlay').classList.remove('hidden'); $('helpClose').focus(); };
 const closeHelp = () => { $('helpOverlay').classList.add('hidden'); $('helpBtn').focus(); };
